@@ -123,8 +123,8 @@
   <div class="card">
     <h2>2. Required Cuts</h2>
     <div class="form-group">
-      <label for="cutsInput">Enter required cuts (comma-separated, supports length x qty, e.g., 1200x4, 600x2, 300):</label>
-      <input type="text" id="cutsInput" value="1200x2, 600x2, 450x2, 300">
+      <label for="cutsInput">Enter required cuts (space or comma-separated, supports length x qty, e.g., 1200x4 600x2 300):</label>
+      <input type="text" id="cutsInput" value="1200x2 600x2 450x2 300">
     </div>
     <button onclick="optimizeCuts()">Calculate &amp; Graph Plan</button>
   </div>
@@ -138,23 +138,25 @@
   <script>
     function parseCutEntries(rawInput) {
       const cuts = [];
-      const tokens = rawInput.split(',');
+      // Keep "1200 x 4" together as "1200x4" before splitting by spaces or commas
+      const normalized = rawInput.trim().toLowerCase().replace(/\s*([x*])\s*/g, '$1');
+      if (!normalized) return { cuts };
+
+      const tokens = normalized.split(/[\s,]+/);
 
       for (let token of tokens) {
-        const cleaned = token.trim().toLowerCase();
-        if (!cleaned) continue;
+        if (!token) continue;
 
-        // Matches "1200", "1200x4", "1200 x 4", "1200*4"
-        const match = cleaned.match(/^(\d+(?:\.\d+)?)\s*(?:[x*]\s*(\d+))?$/);
+        const match = token.match(/^(\d+(?:\.\d+)?)(?:[x*](\d+))?$/);
         if (!match) {
-          return { error: `Invalid cut entry: "${token.trim()}". Use formats like "1200" or "1200x4".` };
+          return { error: `Invalid cut entry: "${token}". Use formats like "1200" or "1200x4".` };
         }
 
         const length = parseFloat(match[1]);
         const qty = match[2] ? parseInt(match[2], 10) : 1;
 
         if (isNaN(length) || length <= 0 || qty <= 0) {
-          return { error: `Cut length and quantity must be greater than zero in "${token.trim()}".` };
+          return { error: `Cut length and quantity must be greater than zero in "${token}".` };
         }
 
         for (let i = 0; i < qty; i++) {
@@ -170,7 +172,7 @@
       const stockInputRaw = document.getElementById('stockLengthsInput').value;
       const cutsInputRaw = document.getElementById('cutsInput').value;
 
-      let availableStocks = stockInputRaw.split(',')
+      let availableStocks = stockInputRaw.split(/[\s,]+/)
         .map(x => parseFloat(x.trim()))
         .filter(x => !isNaN(x) && x > 0)
         .sort((a, b) => b - a);
@@ -184,7 +186,7 @@
       let demandedCuts = parsed.cuts.sort((a, b) => b - a);
 
       if (availableStocks.length === 0) {
-        alert("Please enter at least one valid stock Length length.");
+        alert("Please enter at least one valid stock length.");
         return;
       }
 
@@ -196,7 +198,7 @@
       const maxAvailableStock = availableStocks[0];
       let oversizedCuts = demandedCuts.filter(cut => cut > maxAvailableStock);
       if (oversizedCuts.length > 0) {
-        alert(`Error: Some required cuts (${[...new Set(oversizedCuts)].join(', ')}mm) are longer than your longest available stock Length (${maxAvailableStock}mm).`);
+        alert(`Error: Some required cuts (${[...new Set(oversizedCuts)].join(', ')}mm) are longer than your longest available stock length (${maxAvailableStock}mm).`);
         return;
       }
 
@@ -264,7 +266,7 @@
 
         if (Length.remaining > 0) {
           let wasteWidthPercent = (Length.remaining / Length.totalLength) * 100;
-          layoutsHTML += `<div class="waste-segment" style="width: ${wasteWidthPercent}%;">${Length.remaining.toFixed(1)}mm Waste</div>`;
+          layoutsHTML += `<div class="waste-segment" style="width: ${wasteWidthPercent}%;">Waste: ${Length.remaining.toFixed(1)}mm</div>`;
         }
 
         layoutsHTML += `</div></div>`;
