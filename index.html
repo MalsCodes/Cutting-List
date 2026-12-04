@@ -1,280 +1,462 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cutting List</title>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      max-width: 800px;
-      margin: 20px auto;
-      padding: 0 20px;
-      background-color: #f5f5f7;
-      color: #1d1d1f;
-    }
-    h1, h2 { color: #1d1d1f; }
-    .card {
-      background: white;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-      margin-bottom: 20px;
-    }
-    .form-group { margin-bottom: 15px; }
-    label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 5px;
-      font-size: 14px;
-    }
-    input {
-      width: 100%;
-      padding: 8px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      box-sizing: border-box;
-    }
-    button {
-      background-color: #0071e3;
-      color: white;
-      border: none;
-      padding: 12px 15px;
-      border-radius: 6px;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-      font-size: 16px;
-    }
-    button:hover { background-color: #0077ed; }
-
-    /* Graphical Elements */
-    .Length-visual {
-      height: 40px;
-      background: #e2e2e2;
-      border-radius: 6px;
-      margin: 10px 0;
-      overflow: hidden;
-      display: flex;
-      border: 1px solid #b5b5b7;
-      position: relative;
-      box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
-    }
-    .cut-segment {
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: bold;
-      color: white;
-      text-shadow: 1px 1px 1px rgba(0,0,0,0.2);
-      box-sizing: border-box;
-      transition: width 0.3s ease;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .kerf-segment {
-      height: 100%;
-      background-color: #ff453a;
-      box-sizing: border-box;
-    }
-    .waste-segment {
-      height: 100%;
-      background-color: #8e8e93;
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 500;
-      font-style: italic;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .Length-container {
-      margin-bottom: 25px;
-      padding: 15px;
-      background: #fafafa;
-      border-radius: 8px;
-      border: 1px solid #e5e5ea;
-    }
-    ul { padding-left: 20px; margin: 10px 0; }
-    li { margin-bottom: 5px; font-size: 15px; }
-    hr { border: 0; border-top: 1px solid #e5e5ea; margin: 15px 0; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cutting List</title>
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+  Roboto, Helvetica, Arial, sans-serif;
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 0 20px;
+  background: #f5f5f7;
+  color: #1d1d1f;
+}
+h1,h2 { color:#1d1d1f; }
+.card {
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 4px 6px rgba(0,0,0,.05);
+  margin-bottom:20px;
+}
+.form-group { margin-bottom:15px; }
+label {
+  display:block;
+  font-weight:600;
+  margin-bottom:5px;
+  font-size:14px;
+}
+input {
+  width:100%;
+  padding:9px;
+  border:1px solid #ccc;
+  border-radius:6px;
+  box-sizing:border-box;
+}
+button {
+  background:#0071e3;
+  color:white;
+  border:none;
+  padding:12px 15px;
+  border-radius:6px;
+  font-weight:600;
+  cursor:pointer;
+  font-size:15px;
+}
+button:hover { background:#0077ed; }
+.calculate-btn {
+  width:100%;
+  font-size:16px;
+}
+.add-btn { background:#28a745; }
+.add-btn:hover { background:#218838; }
+.remove-btn {
+  background:#ff453a;
+  padding:9px 12px;
+}
+.remove-btn:hover { background:#d9362d; }
+.cut-row {
+  display:grid;
+  grid-template-columns: 2fr 1fr auto;
+  gap:10px;
+  align-items:end;
+  margin-bottom:12px;
+}
+.cut-row .form-group { margin:0; }
+.cut-row label { font-size:13px; }
+.cut-total {
+  margin-top:15px;
+  font-size:14px;
+  color:#555;
+}
+.Length-visual {
+  height:40px;
+  background:#e2e2e2;
+  border-radius:6px;
+  margin:10px 0;
+  overflow:hidden;
+  display:flex;
+  border:1px solid #b5b5b7;
+}
+.cut-segment {
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  font-weight:bold;
+  color:white;
+  box-sizing:border-box;
+  white-space:nowrap;
+  overflow:hidden;
+}
+.kerf-segment {
+  height:100%;
+  background:#ff453a;
+  flex-shrink:0;
+}
+.waste-segment {
+  height:100%;
+  background:#8e8e93;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:11px;
+  font-style:italic;
+  white-space:nowrap;
+  overflow:hidden;
+}
+.Length-container {
+  margin-bottom:25px;
+  padding:15px;
+  background:#fafafa;
+  border-radius:8px;
+  border:1px solid #e5e5ea;
+}
+ul { padding-left:20px; }
+li { margin-bottom:5px; }
+hr {
+  border:0;
+  border-top:1px solid #e5e5ea;
+  margin:15px 0;
+}
+@media(max-width:450px) {
+  .cut-row {
+    grid-template-columns: 1.5fr 1fr auto;
+    gap:6px;
+  }
+  .remove-btn { padding:9px; }
+}
+</style>
 </head>
 <body>
 
-  <h1>Cutting List</h1>
+<h1>Cutting List</h1>
 
-  <div class="card">
-    <h2>1. Inventory &amp; Settings</h2>
+<div class="card">
+<h2>1. Inventory & Settings</h2>
+
+<div class="form-group">
+<label>Available Stock Lengths (mm)</label>
+<input type="text" id="stockLengthsInput" value="5400">
+</div>
+
+<div class="form-group">
+<label>Saw Blade Thickness / Kerf (mm)</label>
+<input type="number" id="kerf" value="3" step="0.5" min="0">
+</div>
+</div>
+
+<div class="card">
+<h2>2. Required Cuts</h2>
+
+<div id="cutRows"></div>
+
+<button type="button" class="add-btn" onclick="addCutRow()">
++ Add Cut
+</button>
+
+<div class="cut-total" id="cutTotal"></div>
+
+<hr>
+
+<button class="calculate-btn" onclick="optimizeCuts()">
+Calculate & Graph Plan
+</button>
+</div>
+
+<div class="card" id="resultsCard" style="display:none;">
+<h2>3. Graphical Allocation Diagram</h2>
+<div id="summary"></div>
+<div id="visualLayouts"></div>
+</div>
+
+<script>
+let cutRowCounter = 0;
+
+function addCutRow(length = "", qty = 1) {
+  const id = ++cutRowCounter;
+
+  const row = document.createElement("div");
+  row.className = "cut-row";
+  row.dataset.id = id;
+
+  row.innerHTML = `
     <div class="form-group">
-      <label for="stockLengthsInput">Available Stock Lengths:</label>
-      <input type="text" id="stockLengthsInput" value="5400">
+      <label>Cut Length (mm)</label>
+      <input type="number" class="cut-length"
+        min="0.01" step="any"
+        placeholder="Length" value="${length}">
     </div>
+
     <div class="form-group">
-      <label for="kerf">Saw Blade Thickness / Kerf (mm):</label>
-      <input type="number" id="kerf" value="3" step="0.5">
+      <label>Quantity</label>
+      <input type="number" class="cut-qty"
+        min="1" step="1"
+        value="${qty}">
     </div>
-  </div>
 
-  <div class="card">
-    <h2>2. Required Cuts</h2>
-    <div class="form-group">
-      <label for="cutsInput">Enter required cuts (space key or bar, supports length x qty, e.g., 1200x4 600x2 300):</label>
-      <input type="text" id="cutsInput" value="1200x2 600x2 450x2 300">
-    </div>
-    <button onclick="optimizeCuts()">Calculate &amp; Graph Plan</button>
-  </div>
+    <button type="button" class="remove-btn"
+      onclick="removeCutRow(${id})">✕</button>
+  `;
 
-  <div class="card" id="resultsCard" style="display:none;">
-    <h2>3. Graphical Allocation Diagram</h2>
-    <div id="summary"></div>
-    <div id="visualLayouts"></div>
-  </div>
+  document.getElementById("cutRows").appendChild(row);
 
-  <script>
-    function parseCutEntries(rawInput) {
-      const cuts = [];
-      // Keep "1200 x 4" together as "1200x4" before splitting by spaces or commas
-      const normalized = rawInput.trim().toLowerCase().replace(/\s*([x*])\s*/g, '$1');
-      if (!normalized) return { cuts };
+  row.querySelectorAll("input").forEach(input => {
+    input.addEventListener("input", updateCutTotal);
+  });
 
-      const tokens = normalized.split(/[\s,]+/);
+  updateCutTotal();
+}
 
-      for (let token of tokens) {
-        if (!token) continue;
+function removeCutRow(id) {
+  const row = document.querySelector(
+    `.cut-row[data-id="${id}"]`
+  );
 
-        const match = token.match(/^(\d+(?:\.\d+)?)(?:[x*](\d+))?$/);
-        if (!match) {
-          return { error: `Invalid cut entry: "${token}". Use formats like "1200" or "1200x4".` };
-        }
+  if (row) row.remove();
+  updateCutTotal();
+}
 
-        const length = parseFloat(match[1]);
-        const qty = match[2] ? parseInt(match[2], 10) : 1;
+function updateCutTotal() {
+  let totalPieces = 0;
+  let totalLength = 0;
 
-        if (isNaN(length) || length <= 0 || qty <= 0) {
-          return { error: `Cut length and quantity must be greater than zero in "${token}".` };
-        }
+  document.querySelectorAll(".cut-row").forEach(row => {
+    const length = parseFloat(
+      row.querySelector(".cut-length").value
+    );
+    const qty = parseInt(
+      row.querySelector(".cut-qty").value
+    );
 
-        for (let i = 0; i < qty; i++) {
-          cuts.push(length);
-        }
-      }
+    if (length > 0 && qty > 0) {
+      totalPieces += qty;
+      totalLength += length * qty;
+    }
+  });
 
-      return { cuts };
+  document.getElementById("cutTotal").innerHTML =
+    `Total pieces: <strong>${totalPieces}</strong>
+     &nbsp; | &nbsp;
+     Total cut length: <strong>${totalLength.toFixed(1)} mm</strong>`;
+}
+
+function optimizeCuts() {
+  const kerf = parseFloat(
+    document.getElementById("kerf").value
+  );
+
+  const stockInput = document.getElementById(
+    "stockLengthsInput"
+  ).value;
+
+  const availableStocks = stockInput
+    .split(/[\s,]+/)
+    .map(Number)
+    .filter(x => Number.isFinite(x) && x > 0)
+    .sort((a,b) => b-a);
+
+  if (availableStocks.length === 0) {
+    alert("Please enter at least one valid stock length.");
+    return;
+  }
+
+  if (!Number.isFinite(kerf) || kerf < 0) {
+    alert("Please enter a valid non-negative kerf.");
+    return;
+  }
+
+  const demandedCuts = [];
+
+  const rows = document.querySelectorAll(".cut-row");
+
+  for (const row of rows) {
+    const length = parseFloat(
+      row.querySelector(".cut-length").value
+    );
+
+    const qty = Number(
+      row.querySelector(".cut-qty").value
+    );
+
+    if (!Number.isFinite(length) || length <= 0 ||
+        !Number.isInteger(qty) || qty <= 0) {
+      alert("Please enter a valid cut length and whole-number quantity for every row.");
+      return;
     }
 
-    function optimizeCuts() {
-      const kerf = parseFloat(document.getElementById('kerf').value) || 0;
-      const stockInputRaw = document.getElementById('stockLengthsInput').value;
-      const cutsInputRaw = document.getElementById('cutsInput').value;
+    for (let i = 0; i < qty; i++) {
+      demandedCuts.push(length);
+    }
+  }
 
-      let availableStocks = stockInputRaw.split(/[\s,]+/)
-        .map(x => parseFloat(x.trim()))
-        .filter(x => !isNaN(x) && x > 0)
-        .sort((a, b) => b - a);
+  if (demandedCuts.length === 0) {
+    alert("Please enter at least one required cut.");
+    return;
+  }
 
-      const parsed = parseCutEntries(cutsInputRaw);
-      if (parsed.error) {
-        alert(parsed.error);
-        return;
+  demandedCuts.sort((a,b) => b-a);
+
+  const maxStock = availableStocks[0];
+
+  const oversized = demandedCuts.filter(
+    cut => cut > maxStock
+  );
+
+  if (oversized.length) {
+    alert(
+      `Some cuts exceed the longest available stock (${maxStock}mm): ` +
+      [...new Set(oversized)].join(", ")
+    );
+    return;
+  }
+
+  // First-fit decreasing allocation.
+  // Try available stock lengths from shortest to longest.
+  const lengths = [];
+
+  demandedCuts.forEach(cut => {
+    let placed = false;
+
+    for (const bar of lengths) {
+      const spaceNeeded =
+        cut + (bar.cuts.length > 0 ? kerf : 0);
+
+      if (bar.remaining >= spaceNeeded - 0.000001) {
+        bar.cuts.push(cut);
+        bar.remaining -= spaceNeeded;
+        placed = true;
+        break;
       }
+    }
 
-      let demandedCuts = parsed.cuts.sort((a, b) => b - a);
+    if (!placed) {
+      const chosenStock = availableStocks
+        .filter(s => s >= cut)
+        .sort((a,b) => a-b)[0];
 
-      if (availableStocks.length === 0) {
-        alert("Please enter at least one valid stock length.");
-        return;
-      }
-
-      if (demandedCuts.length === 0) {
-        alert("Please enter valid required cut lengths.");
-        return;
-      }
-
-      const maxAvailableStock = availableStocks[0];
-      let oversizedCuts = demandedCuts.filter(cut => cut > maxAvailableStock);
-      if (oversizedCuts.length > 0) {
-        alert(`Error: Some required cuts (${[...new Set(oversizedCuts)].join(', ')}mm) are longer than your longest available stock length (${maxAvailableStock}mm).`);
-        return;
-      }
-
-      let Lengths = [];
-
-      demandedCuts.forEach(cut => {
-        let placed = false;
-
-        for (let Length of Lengths) {
-          let spaceNeeded = Length.cuts.length === 0 ? cut : cut + kerf;
-          if (Length.remaining >= spaceNeeded) {
-            Length.cuts.push(cut);
-            Length.remaining -= spaceNeeded;
-            placed = true;
-            break;
-          }
-        }
-
-        if (!placed) {
-          let viableStocks = availableStocks.filter(s => s >= cut).sort((a, b) => a - b);
-          let chosenStock = viableStocks[0];
-
-          Lengths.push({
-            totalLength: chosenStock,
-            remaining: chosenStock - cut,
-            cuts: [cut]
-          });
-        }
+      lengths.push({
+        totalLength: chosenStock,
+        remaining: chosenStock-cut,
+        cuts: [cut]
       });
-
-      renderResults(Lengths, kerf, demandedCuts.length);
     }
+  });
 
-    function renderResults(Lengths, kerf, totalPieces) {
-      document.getElementById('resultsCard').style.display = 'block';
+  renderResults(lengths, kerf, demandedCuts.length);
+}
 
-      let totalWaste = Lengths.reduce((acc, b) => acc + b.remaining, 0);
-      let summaryHTML = `<p><strong>Total Stock Needed:</strong> ${Lengths.length} Length(s) for <strong>${totalPieces}</strong> cut piece(s)</p><ul>`;
+function renderResults(lengths, kerf, totalPieces) {
+  document.getElementById("resultsCard").style.display =
+    "block";
 
-      let counts = {};
-      Lengths.forEach(b => counts[b.totalLength] = (counts[b.totalLength] || 0) + 1);
-      for (let [length, count] of Object.entries(counts)) {
-        summaryHTML += `<li>${count}x piece(s) of <strong>${length}mm</strong> stock</li>`;
+  const totalWaste = lengths.reduce(
+    (acc,b) => acc+b.remaining, 0
+  );
+
+  const totalStock = lengths.reduce(
+    (acc,b) => acc+b.totalLength, 0
+  );
+
+  let summary = `
+    <p><strong>Total Stock Needed:</strong>
+    ${lengths.length} length(s) for
+    <strong>${totalPieces}</strong> cut piece(s)</p>
+    <p><strong>Total Stock Length:</strong>
+    ${totalStock.toFixed(1)} mm</p>
+    <ul>
+  `;
+
+  const counts = {};
+
+  lengths.forEach(b => {
+    counts[b.totalLength] =
+      (counts[b.totalLength] || 0)+1;
+  });
+
+  Object.entries(counts).forEach(([length,count]) => {
+    summary += `<li>${count} × ${length}mm stock</li>`;
+  });
+
+  summary += `
+    </ul>
+    <p><strong>Total Cumulative Waste:</strong>
+    ${totalWaste.toFixed(1)} mm</p>
+    <hr>
+  `;
+
+  document.getElementById("summary").innerHTML = summary;
+
+  const colors = [
+    "#2ca02c","#1f77b4","#ff7f0e",
+    "#9467bd","#e377c2","#17becf"
+  ];
+
+  let layouts = "";
+
+  lengths.forEach((bar,index) => {
+    layouts += `
+      <div class="Length-container">
+        <h3>Length #${index+1}
+        (${bar.totalLength}mm Stock)</h3>
+        <div class="Length-visual">
+    `;
+
+    bar.cuts.forEach((cut,cIndex) => {
+      const width = cut/bar.totalLength*100;
+
+      layouts += `
+        <div class="cut-segment"
+          style="width:${width}%;
+          background:${colors[cIndex%colors.length]}">
+          ${cut}mm
+        </div>
+      `;
+
+      if (cIndex < bar.cuts.length-1) {
+        const kerfWidth = kerf/bar.totalLength*100;
+
+        layouts += `
+          <div class="kerf-segment"
+            style="width:${kerfWidth}%"></div>
+        `;
       }
-      summaryHTML += `</ul>`;
-      summaryHTML += `<p><strong>Total Cumulative Waste:</strong> ${totalWaste.toFixed(1)} mm</p><hr>`;
-      document.getElementById('summary').innerHTML = summaryHTML;
+    });
 
-      let layoutsHTML = '';
-      const colors = ['#2ca02c', '#1f77b4', '#ff7f0e', '#9467bd', '#e377c2', '#17becf'];
+    if (bar.remaining > 0) {
+      const wasteWidth =
+        bar.remaining/bar.totalLength*100;
 
-      Lengths.forEach((Length, index) => {
-        layoutsHTML += `<div class="Length-container"><h3>Length #${index + 1} (${Length.totalLength}mm Stock)</h3><div class="Length-visual">`;
-
-        Length.cuts.forEach((cut, cIndex) => {
-          let cutWidthPercent = (cut / Length.totalLength) * 100;
-          let color = colors[cIndex % colors.length];
-          layoutsHTML += `<div class="cut-segment" style="width: ${cutWidthPercent}%; background-color: ${color};">${cut}mm</div>`;
-
-          if (cIndex < Length.cuts.length - 1) {
-            let kerfWidthPercent = (kerf / Length.totalLength) * 100;
-            layoutsHTML += `<div class="kerf-segment" style="width: ${kerfWidthPercent}%;"></div>`;
-          }
-        });
-
-        if (Length.remaining > 0) {
-          let wasteWidthPercent = (Length.remaining / Length.totalLength) * 100;
-          layoutsHTML += `<div class="waste-segment" style="width: ${wasteWidthPercent}%;">Waste: ${Length.remaining.toFixed(1)}mm</div>`;
-        }
-
-        layoutsHTML += `</div></div>`;
-      });
-
-      document.getElementById('visualLayouts').innerHTML = layoutsHTML;
+      layouts += `
+        <div class="waste-segment"
+          style="width:${wasteWidth}%">
+          Waste: ${bar.remaining.toFixed(1)}mm
+        </div>
+      `;
     }
-  </script>
+
+    layouts += `
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById("visualLayouts").innerHTML =
+    layouts;
+}
+
+// Initial cutting list
+addCutRow(1200,2);
+addCutRow(600,2);
+addCutRow(450,2);
+addCutRow(300,1);
+</script>
 
 </body>
 </html>
